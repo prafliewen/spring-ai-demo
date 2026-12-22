@@ -2,13 +2,18 @@ spring:
   application:
     name: agent-lab
   ai:
-    openai:                                  # 用 OpenAI 兼容协议对接 DeepSeek
+    openai:                             # 用 OpenAI 兼容协议对接 DeepSeek
       base-url: {LLM_BASE_URL}
       api-key: ${LLM_API_KEY}           # 只写占位符，绝不写明文
       chat:
         options:
-          model: gpt-6.1-sol
+          model: ${LLM_MODEL}
           temperature: 0.4
       embedding:
         options:
           model: text-embedding-3-small      # 阶段四再换成你实际用的向量模型
+
+llm:
+  base-url: { LLM_BASE_URL }
+  api-key: ${LLM_API_KEY}
+  model: ${LLM_MODEL}
