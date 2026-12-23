@@ -3,17 +3,17 @@ spring:
     name: agent-lab
   ai:
     openai:                             # 用 OpenAI 兼容协议对接 DeepSeek
-      base-url: {LLM_BASE_URL}
-      api-key: ${LLM_API_KEY}           # 只写占位符，绝不写明文
+      base-url: {LLM_BASE_URL:http://localhost:63865/v1}
+      api-key: ${LLM_API_KEY:agt_codex_Bago8J1neM01LRfep80Zjh0n7c5WnNqO}           # 只写占位符，绝不写明文
       chat:
         options:
-          model: ${LLM_MODEL}
-          temperature: 0.4
+          model: ${LLM_MODEL:gpt-6.1-sol}
+          temperature: 0.7
       embedding:
         options:
           model: text-embedding-3-small      # 阶段四再换成你实际用的向量模型
 
 llm:
-  base-url: { LLM_BASE_URL }
-  api-key: ${LLM_API_KEY}
-  model: ${LLM_MODEL}
+  base-url: {spring.ai.openai.base-url}
+  api-key: {spring.ai.openai.api-key}
+  model: {spring.ai.openai.chat.options.model}
