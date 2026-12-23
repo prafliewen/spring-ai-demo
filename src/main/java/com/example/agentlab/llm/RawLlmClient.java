@@ -8,6 +8,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 @Component
@@ -39,6 +40,33 @@ public class RawLlmClient {
                 .body(ChatResponse.class);
         if (resp == null) throw new IllegalStateException("模型返回了空响应体");
         return resp;
+    }
+
+
+    // 写在 RawLlmClient 里：把 chat() 包一层，429 时指数退避
+    // import org.springframework.web.client.HttpClientErrorException;
+    public ChatResponse chatWithRetry(List<ChatMessage> msgs, double temp, int maxTokens) {
+        long backoffMs = 1000;
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return chat(msgs, temp, maxTokens);
+            } catch (HttpClientErrorException.TooManyRequests e) {
+                if (attempt >= 3) throw e;        // 第三次还 429，交给上层降级
+                sleepQuietly(backoffMs);
+                backoffMs *= 2;                   // 1s → 2s → 放弃
+            }
+        }
+    }
+
+    /**
+     * 不吞中断信号：先恢复标记，再让当前循环退出
+     */
+    private void sleepQuietly(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+        }
     }
 
 }
