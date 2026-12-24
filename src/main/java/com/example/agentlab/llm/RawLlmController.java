@@ -7,7 +7,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @Slf4j
-@RestController("/raw-llm")
+@RestController
+@RequestMapping("/raw-llm")
 public class RawLlmController {
 
     @Autowired
