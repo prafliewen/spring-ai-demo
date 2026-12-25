@@ -18,7 +18,7 @@ public class ChatClientController {
     private CopywritingService copywritingService;
 
 
-    @GetMapping(value = "/generate", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @GetMapping(value = "/generate", produces = MediaType.APPLICATION_JSON_VALUE)
     public Post generate(@RequestParam String product, @RequestParam String audience) {
         return copywritingService.generateStrict(product, audience);
     }
