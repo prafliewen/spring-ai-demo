@@ -1,5 +1,6 @@
 package com.example.agentlab.llm;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -12,6 +13,7 @@ import java.util.Scanner;
 /**
  * 这是本阶段的验收项目。要点只有三个：历史存在内存里、每轮都全量发、历史太长要裁剪。
  */
+@Slf4j
 @Component
 public class ChatCli implements ApplicationRunner {
 
@@ -29,7 +31,7 @@ public class ChatCli implements ApplicationRunner {
 
         try (Scanner in = new Scanner(System.in, StandardCharsets.UTF_8)) {
             while (true) {
-                System.out.print("\n你 > ");
+                log.info("\n你 > ");
                 if (!in.hasNextLine()) break;
                 String input = in.nextLine().trim();
                 if (input.isEmpty()) continue;
@@ -41,10 +43,11 @@ public class ChatCli implements ApplicationRunner {
                 ChatResponse resp = client.chatWithRetry(history, 0.5, 800);
                 String answer = resp.content().isEmpty() ? "（模型没有返回内容）" : resp.content();
 
-                System.out.println("AI > " + answer);
+                log.info("AI > " + answer);
                 // 有些厂商/网关不回 usage，别在这里 NPE
                 if (resp.hasUsage()) {
-                    System.out.printf("     [tokens: in=%d out=%d total=%d]%n", resp.usage().promptTokens(), resp.usage().completionTokens(), resp.usage().totalTokens());
+                    log.info("[tokens: in={} out={} total={}]%n",
+                            resp.usage().promptTokens(), resp.usage().completionTokens(), resp.usage().totalTokens());
                 }
 
                 history.add(ChatMessage.assistant(answer));
