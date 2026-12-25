@@ -1,4 +1,4 @@
-package com.example.agentlab.chat;
+package com.example.agentlab.controller;
 
 
 import org.springframework.ai.chat.client.ChatClient;
