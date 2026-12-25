@@ -1,11 +1,11 @@
 package com.example.agentlab.chat;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @Slf4j
 @Component
@@ -13,7 +13,7 @@ public class CopywritingService {
 
     private final ChatClient client;
     /**
-     * 用 Boot 自动配置的那个 ObjectMapper：它默认忽略未知字段，和手 new 的行为不同
+     * 用 Boot 自动配置的那个 ObjectMapper（Boot 4 默认是 Jackson 3 的 tools.jackson 版本）
      */
     private final ObjectMapper objectMapper;
 
@@ -80,7 +80,7 @@ public class CopywritingService {
             raw = client.prompt().user(ask).call().content();
             try {
                 return objectMapper.readValue(stripFence(raw), Post.class);
-            } catch (JsonProcessingException e) {      // 只接解析失败，别把网络异常也一起吞了
+            } catch (JacksonException e) {      // 只接解析失败，别把网络异常也一起吞了
                 log.warn("第 {} 次解析失败，原文={}", attempt, raw);
             }
         }

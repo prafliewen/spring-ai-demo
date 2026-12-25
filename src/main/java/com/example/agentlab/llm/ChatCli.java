@@ -27,8 +27,12 @@ public class ChatCli implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        history.add(ChatMessage.system("你是一个中文助手，回答简洁，不确定就说不确定。"));
+        // chat();
+    }
 
+
+    private void chat() {
+        history.add(ChatMessage.system("你是一个中文助手，回答简洁，不确定就说不确定。"));
         try (Scanner in = new Scanner(System.in, StandardCharsets.UTF_8)) {
             while (true) {
                 log.info("\n你 > ");
@@ -53,8 +57,6 @@ public class ChatCli implements ApplicationRunner {
                 history.add(ChatMessage.assistant(answer));
             }
         }
-
-
     }
 
     /**
